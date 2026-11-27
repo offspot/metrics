@@ -6,6 +6,18 @@ DEFAULT_FORMAT = "[%(name)s::%(asctime)s] %(levelname)s:%(message)s"
 VERBOSE_DEPENDENCIES = ["urllib3", "PIL", "boto3", "botocore", "s3transfer"]
 
 
+class EndpointFilter(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        return (
+            record.args  # type: ignore
+            and len(record.args) >= 3
+            and record.args[2] != "/healthz"  # type: ignore
+        )
+
+
+logging.getLogger("uvicorn.access").addFilter(EndpointFilter())
+
+
 def get_logger(
     name: str,
     level: int | str = logging.INFO,

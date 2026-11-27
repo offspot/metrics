@@ -12,9 +12,11 @@ LABEL org.opencontainers.image.source https://github.com/offspot/metrics
 # operation (used mostly only in dev, but changing the workdir does not harm production)
 WORKDIR "/home"
 
-# Install necessary packages (only pip so far)
-RUN python -m pip install --no-cache-dir -U \
-      pip
+# Install necessary packages
+RUN \
+      apk add curl \
+      && python -m pip install --no-cache-dir -U \
+            pip
 
 # to set to your clients' origins
 ENV ALLOWED_ORIGINS http://localhost:8003|http://127.0.0.1:8003
@@ -40,5 +42,5 @@ RUN pip install --no-cache-dir /src \
 COPY --from=metrics_ui /src/dist /src/ui
 
 EXPOSE 80
-
+HEALTHCHECK --interval=5s --timeout=2s --start-period=5s --start-interval=2s --retries=3 CMD ["curl", "-f", "http://localhost/healthz"]
 CMD ["uvicorn", "offspot_metrics_backend.entrypoint:app", "--host", "0.0.0.0", "--port", "80"]

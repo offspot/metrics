@@ -8,7 +8,7 @@ from typing import Any
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse, Response
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.requests import Request
 
@@ -125,6 +125,10 @@ class Main:
                 status_code=HTTPStatus.TEMPORARY_REDIRECT,
             )
 
+        @self.app.get("/healthz")
+        async def heath_check(request: Request) -> Response:
+            return Response("OK")
+
         api = FastAPI(
             title=__about__.__api_title__,
             description=__about__.__api_description__,
@@ -178,7 +182,7 @@ class Main:
                 path = request.url.path
 
                 # API is served normally
-                if path.startswith("/api"):
+                if path.startswith("/api") or path == "/healthz":
                     response = await call_next(request)
                     return response
 
