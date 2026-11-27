@@ -10,7 +10,7 @@ class EndpointFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
         return (
             record.args  # type: ignore
-            and len(record.args) >= 3
+            and len(record.args) >= 3  # noqa: PLR2004
             and record.args[2] != "/healthz"  # type: ignore
         )
 
