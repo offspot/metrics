@@ -126,7 +126,9 @@ class Main:
             )
 
         @self.app.get("/healthz")
-        async def heath_check(request: Request) -> Response:  # noqa: ARG001
+        async def heath_check(  # pyright: ignore[reportUnusedFunction]
+            request: Request,  # noqa: ARG001
+        ) -> Response:
             return Response("OK")
 
         api = FastAPI(
