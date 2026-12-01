@@ -7,24 +7,15 @@ on:
 
 jobs:
   publish:
-    runs-on: ubuntu-26.04
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Build and push Docker image
-        uses: openzim/docker-publish-action@v10
-        with:
-          image-name: offspot/metrics
-          manual-tag: dev
-          latest-on-tag: false
-          restrict-to: offspot/metrics
-          registries: ghcr.io
-          credentials:
-            GHCRIO_USERNAME=${{ secrets.GHCR_USERNAME }}
-            GHCRIO_TOKEN=${{ secrets.GHCR_TOKEN }}
-          repo_description: auto
-          repo_overview: auto
-          platforms: |
-            linux/amd64
-            linux/arm64
+    if: github.repository == 'offspot/metrics'
+    uses: openzim/overview/.github/workflows/docker-publish.yaml@v1
+    with:
+      image-name: offspot/metrics
+      platforms: |
+        linux/amd64
+        linux/arm64
+      latest-on-tag: false
+      manual-tag: dev
+    secrets:
+      ghcr_username: ${{ secrets.GHCR_USERNAME }}
+      ghcr_token: ${{ secrets.GHCR_TOKEN }}
